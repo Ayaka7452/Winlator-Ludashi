@@ -173,7 +173,7 @@
   <string name="ui_move_mouse_cursor_while_dragging">"Mover o cursor do mouse ao arrastar"</string>
   <string name="ui_move_toolbar">"Mover barra de ferramentas"</string>
   <string name="ui_multiplier">"Multiplicador"</string>
-  <string name="ui_native_x11_protocol_with_the_ludashi_vulkan_renderer">"Protocolo X11 nativo com o renderizador Vulkan do Ludashi."</string>
+  <string name="ui_native_x11_protocol_with_the_ludashi_vulkan_renderer">"Protocolo X11 nativo com o renderizador Vulkan do Winlator AyakaMod."</string>
   <string name="ui_new_container">"Novo container"</string>
   <string name="ui_no_backup_yet">"Nenhum backup ainda"</string>
   <string name="ui_no_containers">"Nenhum container"</string>

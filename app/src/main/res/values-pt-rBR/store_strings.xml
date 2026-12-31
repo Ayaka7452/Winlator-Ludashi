@@ -1,5 +1,5 @@
 <resources>
-    <string name="store_library_subtitle">Sua biblioteca %1$s no Ludashi</string>
+    <string name="store_library_subtitle">Sua biblioteca %1$s no Winlator AyakaMod</string>
     <string name="store_sign_in">Entrar na %1$s</string>
     <string name="store_sign_out">Sair da %1$s</string>
     <string name="store_add">Adicionar</string>
@@ -54,7 +54,7 @@
     <string name="store_enable_and_connect">Ativar e entrar</string>
     <string name="store_enable">Ativar %1$s</string>
     <string name="store_disabled_banner">Integração %1$s desativada</string>
-    <string name="store_disabled_desc">Ative esta loja para navegar na biblioteca, baixar jogos e iniciá-los diretamente no Ludashi.</string>
+    <string name="store_disabled_desc">Ative esta loja para navegar na biblioteca, baixar jogos e iniciá-los diretamente no Winlator AyakaMod.</string>
     <string name="store_filters">Filtros</string>
     <string name="store_featured">Destaque</string>
     <string name="store_big_picture_mode">Big Picture</string>

@@ -173,7 +173,7 @@
   <string name="ui_move_mouse_cursor_while_dragging">"Move mouse cursor while dragging"</string>
   <string name="ui_move_toolbar">"Move toolbar"</string>
   <string name="ui_multiplier">"Multiplier"</string>
-  <string name="ui_native_x11_protocol_with_the_ludashi_vulkan_renderer">"Native X11 protocol with the Ludashi Vulkan renderer."</string>
+  <string name="ui_native_x11_protocol_with_the_ludashi_vulkan_renderer">"Native X11 protocol with the Winlator AyakaMod Vulkan renderer."</string>
   <string name="ui_new_container">"New container"</string>
   <string name="ui_no_backup_yet">"No backup yet"</string>
   <string name="ui_no_containers">"No containers"</string>
