@@ -45,6 +45,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -372,74 +373,55 @@ object MenuImmersivePrefs {
         enabledState.value = enabled
     }
 
-    // Non-null while an artwork-backed screen is open; value maps to isAppearanceLightStatusBars
-    // (false = light icons on a dark artwork gradient).
-    @Volatile
-    @JvmStatic
-    var transparentBars: Boolean? = null
-
+    // Number of artwork-backed screens currently active (landscape library + game details).
+    // Their dark top gradient needs light status bar icons.
     @Volatile
     @JvmStatic
     private var artworkBarsUsers = 0
 
     @JvmStatic
-    fun enterArtworkBars(activity: Activity?, lightIcons: Boolean = false) {
+    fun enterArtworkBars(activity: Activity?) {
         artworkBarsUsers++
-        transparentBars = lightIcons
         applyToActivity(activity)
     }
 
     @JvmStatic
     fun exitArtworkBars(activity: Activity?) {
         artworkBarsUsers = (artworkBarsUsers - 1).coerceAtLeast(0)
-        if (artworkBarsUsers == 0) {
-            transparentBars = null
-            applyToActivity(activity)
-        }
+        applyToActivity(activity)
     }
 
     @JvmStatic
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
         val immersive = isEnabled(context)
         val controller = WindowInsetsControllerCompat(window, window.decorView)
+        // Keep decorFits constant: switching it between screens shifts the Compose
+        // layout vertically, which makes game cards jump when leaving game details.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         if (immersive) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        } else {
-            window.clearFlags(
-                WindowManager.LayoutParams.FLAG_FULLSCREEN or
-                    WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
-                    WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
-            )
-            val artworkLight = transparentBars
-            if (artworkLight != null) {
-                WindowCompat.setDecorFitsSystemWindows(window, false)
-                window.statusBarColor = android.graphics.Color.TRANSPARENT
-                window.navigationBarColor = android.graphics.Color.TRANSPARENT
-                controller.isAppearanceLightStatusBars = artworkLight
-                controller.isAppearanceLightNavigationBars = artworkLight
-                controller.show(WindowInsetsCompat.Type.systemBars())
-                return
-            }
-            WindowCompat.setDecorFitsSystemWindows(window, true)
-            // Flip the icon contrast before the bar background turns light, otherwise
-            // the icons briefly match the background and the status bar seems to vanish.
             controller.isAppearanceLightStatusBars = lightBars
             controller.isAppearanceLightNavigationBars = lightBars
-            window.statusBarColor = backgroundColor
-            window.navigationBarColor = backgroundColor
-            controller.show(WindowInsetsCompat.Type.systemBars())
-            @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                window.decorView.systemUiVisibility = 0
-            }
             return
         }
-        controller.isAppearanceLightStatusBars = lightBars
-        controller.isAppearanceLightNavigationBars = lightBars
+        window.clearFlags(
+            WindowManager.LayoutParams.FLAG_FULLSCREEN or
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+        )
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        controller.show(WindowInsetsCompat.Type.systemBars())
+        val lightIcons = if (artworkBarsUsers > 0) false else lightBars
+        controller.isAppearanceLightStatusBars = lightIcons
+        controller.isAppearanceLightNavigationBars = lightIcons
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            window.decorView.systemUiVisibility = 0
+        }
     }
 
     @JvmStatic
@@ -506,6 +488,13 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
             host.findViewById<View>(R.id.FLFragmentContainer)?.setBackgroundColor(background)
 
             toolbar = host.findViewById<Toolbar>(R.id.Toolbar)
+            toolbar?.let { bar ->
+                ViewCompat.setOnApplyWindowInsetsListener(bar) { view, insets ->
+                    view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
+                    insets
+                }
+                ViewCompat.requestApplyInsets(bar)
+            }
             toolbar?.setBackgroundColor(surface)
             toolbar?.setTitleTextColor(onSurface)
             toolbar?.navigationIcon = toolbar?.navigationIcon?.mutate()?.apply { setTint(onSurface) }
