@@ -240,6 +240,7 @@ internal fun LibraryRoot(
     DisposableEffect(activity, artworkBackdrop) {
         // Same transparent bar treatment as the game detail screen; the artwork's
         // top gradient is dark in both landscape layouts, so icons stay light.
+        val previous = MenuImmersivePrefs.transparentBars
         var apply: Runnable? = null
         if (activity != null && artworkBackdrop) {
             MenuImmersivePrefs.transparentBars = false
@@ -251,7 +252,7 @@ internal fun LibraryRoot(
         onDispose {
             apply?.let { rootView.removeCallbacks(it) }
             if (activity != null && artworkBackdrop) {
-                MenuImmersivePrefs.transparentBars = null
+                MenuImmersivePrefs.transparentBars = previous
                 MenuImmersivePrefs.applyToActivity(activity)
             }
         }

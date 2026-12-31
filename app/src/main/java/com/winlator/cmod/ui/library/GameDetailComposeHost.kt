@@ -204,6 +204,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     }
     val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
     DisposableEffect(hostActivity, lightStatusIcons) {
+        val previous = MenuImmersivePrefs.transparentBars
         var apply: Runnable? = null
         if (hostActivity != null) {
             MenuImmersivePrefs.transparentBars = lightStatusIcons
@@ -215,7 +216,9 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         onDispose {
             apply?.let { detailView.removeCallbacks(it) }
             if (hostActivity != null) {
-                MenuImmersivePrefs.transparentBars = null
+                // Restore the underlying screen's bar override instead of clearing it,
+                // so returning to an artwork-backed library never flashes a solid bar.
+                MenuImmersivePrefs.transparentBars = previous
                 MenuImmersivePrefs.applyToActivity(hostActivity)
             }
         }
