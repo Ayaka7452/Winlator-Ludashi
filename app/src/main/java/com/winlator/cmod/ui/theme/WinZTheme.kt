@@ -490,7 +490,12 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
             toolbar = host.findViewById<Toolbar>(R.id.Toolbar)
             toolbar?.let { bar ->
                 ViewCompat.setOnApplyWindowInsetsListener(bar) { view, insets ->
-                    view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
+                    val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                    val baseHeight = view.layoutParams.height - view.paddingTop
+                    view.updatePadding(top = top)
+                    if (baseHeight > 0) {
+                        view.layoutParams = view.layoutParams.apply { height = baseHeight + top }
+                    }
                     insets
                 }
                 ViewCompat.requestApplyInsets(bar)
