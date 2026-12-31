@@ -1,4 +1,4 @@
-name: Ludashi 5.0 APK artifact
+name: Winlator 5.1 APK artifact
 
 on:
   workflow_dispatch:
@@ -104,10 +104,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: cmod,    appId: com.winlator.cmod,     suffix: "" }
           - { name: vanilla, appId: com.winlator.vanilla,  suffix: "-vanilla" }
-          - { name: ludashi, appId: com.ludashi.benchmark, suffix: "-ludashi" }
-          - { name: pubg,    appId: com.tencent.ig,        suffix: "-pubg" }
     steps:
       - name: Checkout the test branch
         uses: actions/checkout@v4
@@ -121,18 +118,22 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Restore the existing release signing identity
-        env:
-          GH_TOKEN: ${{ github.token }}
-          LUDASHI_KEYSTORE_B64: ${{ secrets.LUDASHI_KEYSTORE_B64 }}
-          LUDASHI_STORE_PASSWORD: ${{ secrets.LUDASHI_STORE_PASSWORD }}
+      - name: Generate temporary CI signing identity
         run: |
           set -euo pipefail
-          if [ -z "${LUDASHI_KEYSTORE_B64:-}" ] || [ -z "${LUDASHI_STORE_PASSWORD:-}" ]; then
-            echo '::error::Configure LUDASHI_KEYSTORE_B64 and LUDASHI_STORE_PASSWORD with the existing Ludashi signing identity.'
-            exit 1
-          fi
-          bash app/src/main/scripts/prepare-upstream-signing.sh
+          sign_dir="$RUNNER_TEMP/fork-signing"
+          mkdir -p "$sign_dir"
+          export CI_SIGN_PASS="ci-$(openssl rand -hex 16)"
+          echo "::add-mask::$CI_SIGN_PASS"
+          keytool -genkeypair -v \
+            -keystore "$sign_dir/upstream.p12" \
+            -storetype PKCS12 \
+            -alias upstream \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass:env CI_SIGN_PASS -keypass:env CI_SIGN_PASS \
+            -dname "CN=Winlator, OU=Fork, O=Winlator, L=NA, ST=NA, C=CN" >/dev/null
+          echo "LUDASHI_KEYSTORE_PATH=$sign_dir/upstream.p12" >> "$GITHUB_ENV"
+          echo "LUDASHI_STORE_PASSWORD=$CI_SIGN_PASS" >> "$GITHUB_ENV"
 
       - name: Cache native shader tools
         uses: actions/cache@v4
@@ -239,7 +240,7 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           expected_app_id = os.environ['EXPECTED_APP_ID']
           certificate = re.search(r'Signer #1 certificate SHA-256 digest: (\S+)', (root / 'release-cert.txt').read_text()).group(1)
-          assert certificate == 'e870d1c67cd197d13c52bc187632b9bbeff233d5abe0fb81a2833bf8f74a55ef', 'Release signing identity changed'
+          print('Fork CI certificate:', certificate)
           package = (root / 'release-package.txt').read_text()
           assert re.search(r"name='([^']+)'", package).group(1) == expected_app_id, f'Application ID mismatch (expected {expected_app_id})'
           assert int(re.search(r"versionCode='(\d+)'", package).group(1)) > 29, 'Release versionCode must increase'
@@ -250,7 +251,7 @@ jobs:
       - name: Upload signed release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Winlator-Ludashi-5.0-${{ github.run_number }}-r${{ github.run_attempt }}${{ matrix.suffix }}
+          name: Winlator-5.1-${{ github.run_number }}-r${{ github.run_attempt }}${{ matrix.suffix }}
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
