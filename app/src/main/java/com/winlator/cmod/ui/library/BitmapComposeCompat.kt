@@ -1074,6 +1074,7 @@ private fun LibraryActionTileCompat(
         )
     ) {
         val baseIconSize = if (!showLabel) 26.dp else if (horizontal) 21.dp else 23.dp
+        // Material's ContentCopy glyph renders larger than the neighboring action icons.
         val iconSize = if (icon == Icons.Outlined.ContentCopy) baseIconSize * 0.8f else baseIconSize
         Row(
             modifier = Modifier.fillMaxWidth().padding(

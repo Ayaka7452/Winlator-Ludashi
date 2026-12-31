@@ -372,7 +372,8 @@ object MenuImmersivePrefs {
         enabledState.value = enabled
     }
 
-    // Non-null while an artwork-backed screen is open; value maps to isAppearanceLightStatusBars.
+    // Non-null while an artwork-backed screen is open; value maps to isAppearanceLightStatusBars
+    // (false = light icons on a dark artwork gradient).
     @Volatile
     @JvmStatic
     var transparentBars: Boolean? = null
