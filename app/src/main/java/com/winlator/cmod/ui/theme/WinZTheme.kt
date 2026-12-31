@@ -395,9 +395,12 @@ object MenuImmersivePrefs {
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
         val immersive = isEnabled(context)
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-        // Keep decorFits constant: switching it between screens shifts the Compose
-        // layout vertically, which makes game cards jump when leaving game details.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // MainActivity keeps decorFits=false permanently so artwork-backed sections
+        // (landscape library, game details) can switch without shifting game cards.
+        // Other activities are independent windows: let the system inset their content
+        // normally so no top bar ever collides with the status bar.
+        val keepEdgeToEdge = context.findActivity() is com.winlator.cmod.MainActivity
+        WindowCompat.setDecorFitsSystemWindows(window, keepEdgeToEdge || immersive)
         if (immersive) {
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor
@@ -412,12 +415,20 @@ object MenuImmersivePrefs {
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
         )
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        controller.show(WindowInsetsCompat.Type.systemBars())
-        val lightIcons = if (artworkBarsUsers > 0) false else lightBars
-        controller.isAppearanceLightStatusBars = lightIcons
-        controller.isAppearanceLightNavigationBars = lightIcons
+        if (keepEdgeToEdge) {
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            val lightIcons = if (artworkBarsUsers > 0) false else lightBars
+            controller.isAppearanceLightStatusBars = lightIcons
+            controller.isAppearanceLightNavigationBars = lightIcons
+        } else {
+            controller.isAppearanceLightStatusBars = lightBars
+            controller.isAppearanceLightNavigationBars = lightBars
+            window.statusBarColor = backgroundColor
+            window.navigationBarColor = backgroundColor
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             window.decorView.systemUiVisibility = 0

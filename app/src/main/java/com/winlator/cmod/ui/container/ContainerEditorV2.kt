@@ -402,9 +402,12 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             }
         }
     }
+    val openingTitle = remember(editId, initialManager) {
+        editId?.let { id -> runCatching { initialManager?.getContainerById(id)?.name }.getOrNull() }
+    }
     val data = loaded?.getOrNull()
     if (data == null) {
-        EditorOpeningScreen(uiStr(if (editId == null) R.string.ui_new_container else R.string.ui_container_settings),
+        EditorOpeningScreen(openingTitle ?: uiStr(if (editId == null) R.string.ui_new_container else R.string.ui_container_settings),
             loaded?.isFailure == true, onBack, { attempt++ })
         return
     }
