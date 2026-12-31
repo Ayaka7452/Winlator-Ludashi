@@ -36,6 +36,12 @@ object ShortcutSettingsComposeDialog {
             } else {
                 decorView.systemUiVisibility = 0
             }
+            statusBarColor = android.graphics.Color.BLACK
+            navigationBarColor = android.graphics.Color.BLACK
+            androidx.core.view.WindowInsetsControllerCompat(this, decorView).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
         }
         dialog.setContentView(ComposeView(fragment.requireContext()).apply {
             setContent { WinZTheme { ShortcutEditorV2(fragment, shortcut, dialog::dismiss) } }

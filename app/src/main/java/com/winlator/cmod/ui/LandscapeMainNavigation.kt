@@ -69,10 +69,8 @@ fun applyAppFullscreen(activity: Activity?) {
     val window = activity.window
     val immersive = com.winlator.cmod.ui.theme.MenuImmersivePrefs.isEnabled(activity)
     WindowCompat.setDecorFitsSystemWindows(window, !immersive)
-    if (immersive) {
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-    }
+    window.statusBarColor = android.graphics.Color.BLACK
+    window.navigationBarColor = android.graphics.Color.BLACK
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val cutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -88,6 +86,8 @@ fun applyAppFullscreen(activity: Activity?) {
     }
 
     WindowInsetsControllerCompat(window, window.decorView).apply {
+        isAppearanceLightStatusBars = false
+        isAppearanceLightNavigationBars = false
         if (immersive) {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
