@@ -55,9 +55,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.GravityCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.winlator.cmod.ui.input.gamepadFocusRing
 import androidx.drawerlayout.widget.DrawerLayout
 import com.winlator.cmod.MainActivity
@@ -67,10 +64,7 @@ fun applyAppFullscreen(activity: Activity?) {
     if (activity == null) return
 
     val window = activity.window
-    val immersive = com.winlator.cmod.ui.theme.MenuImmersivePrefs.isEnabled(activity)
-    WindowCompat.setDecorFitsSystemWindows(window, !immersive)
-    window.statusBarColor = android.graphics.Color.BLACK
-    window.navigationBarColor = android.graphics.Color.BLACK
+    com.winlator.cmod.ui.theme.MenuImmersivePrefs.applyToActivity(activity)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val cutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -82,17 +76,6 @@ fun applyAppFullscreen(activity: Activity?) {
         if (attributes.layoutInDisplayCutoutMode != cutoutMode) {
             attributes.layoutInDisplayCutoutMode = cutoutMode
             window.attributes = attributes
-        }
-    }
-
-    WindowInsetsControllerCompat(window, window.decorView).apply {
-        isAppearanceLightStatusBars = false
-        isAppearanceLightNavigationBars = false
-        if (immersive) {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        } else {
-            show(WindowInsetsCompat.Type.systemBars())
         }
     }
 }

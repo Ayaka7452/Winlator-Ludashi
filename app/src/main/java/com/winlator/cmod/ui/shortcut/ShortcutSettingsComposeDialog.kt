@@ -36,11 +36,13 @@ object ShortcutSettingsComposeDialog {
             } else {
                 decorView.systemUiVisibility = 0
             }
-            statusBarColor = android.graphics.Color.BLACK
-            navigationBarColor = android.graphics.Color.BLACK
+            val (bgColor, light) = com.winlator.cmod.ui.theme.MenuImmersivePrefs
+                .themeBarColors(fragment.requireContext())
+            statusBarColor = bgColor
+            navigationBarColor = bgColor
             androidx.core.view.WindowInsetsControllerCompat(this, decorView).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
+                isAppearanceLightStatusBars = light
+                isAppearanceLightNavigationBars = light
             }
         }
         dialog.setContentView(ComposeView(fragment.requireContext()).apply {
