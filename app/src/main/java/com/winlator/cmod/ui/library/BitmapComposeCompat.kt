@@ -105,7 +105,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
@@ -169,7 +168,6 @@ internal fun LibraryRoot(
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenWidthDp > configuration.screenHeightDp
     val activity = LocalContext.current as? MainActivity
-    val rootView = LocalView.current
     DisposableEffect(activity, landscape) {
         activity?.setBottomNavigationVisible(!landscape)
         activity?.setMainToolbarVisible(!landscape)
@@ -217,22 +215,9 @@ internal fun LibraryRoot(
 
     val artworkBackdrop = landscape && visible.isNotEmpty() && (landscapeLayoutMode == 0 || landscapeLayoutMode == 3)
     DisposableEffect(activity, artworkBackdrop) {
-        // Same transparent bar treatment as the game detail screen; the artwork's
-        // top gradient is dark in both landscape layouts, so icons stay light.
-        var apply: Runnable? = null
-        if (activity != null && artworkBackdrop) {
-            MenuImmersivePrefs.transparentBars = false
-            val runnable = Runnable { MenuImmersivePrefs.applyToActivity(activity) }
-            apply = runnable
-            runnable.run()
-            rootView.post(runnable)
-        }
+        if (activity != null && artworkBackdrop) MenuImmersivePrefs.enterArtworkBars(activity)
         onDispose {
-            apply?.let { rootView.removeCallbacks(it) }
-            if (activity != null && artworkBackdrop) {
-                MenuImmersivePrefs.transparentBars = null
-                MenuImmersivePrefs.applyToActivity(activity)
-            }
+            if (activity != null && artworkBackdrop) MenuImmersivePrefs.exitArtworkBars(activity)
         }
     }
 

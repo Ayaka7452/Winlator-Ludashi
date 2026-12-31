@@ -378,6 +378,26 @@ object MenuImmersivePrefs {
     @JvmStatic
     var transparentBars: Boolean? = null
 
+    @Volatile
+    @JvmStatic
+    private var artworkBarsUsers = 0
+
+    @JvmStatic
+    fun enterArtworkBars(activity: Activity?, lightIcons: Boolean = false) {
+        artworkBarsUsers++
+        transparentBars = lightIcons
+        applyToActivity(activity)
+    }
+
+    @JvmStatic
+    fun exitArtworkBars(activity: Activity?) {
+        artworkBarsUsers = (artworkBarsUsers - 1).coerceAtLeast(0)
+        if (artworkBarsUsers == 0) {
+            transparentBars = null
+            applyToActivity(activity)
+        }
+    }
+
     @JvmStatic
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
         val immersive = isEnabled(context)
@@ -399,12 +419,16 @@ object MenuImmersivePrefs {
                 WindowCompat.setDecorFitsSystemWindows(window, false)
                 window.statusBarColor = android.graphics.Color.TRANSPARENT
                 window.navigationBarColor = android.graphics.Color.TRANSPARENT
-                controller.show(WindowInsetsCompat.Type.systemBars())
                 controller.isAppearanceLightStatusBars = artworkLight
                 controller.isAppearanceLightNavigationBars = artworkLight
+                controller.show(WindowInsetsCompat.Type.systemBars())
                 return
             }
             WindowCompat.setDecorFitsSystemWindows(window, true)
+            // Flip the icon contrast before the bar background turns light, otherwise
+            // the icons briefly match the background and the status bar seems to vanish.
+            controller.isAppearanceLightStatusBars = lightBars
+            controller.isAppearanceLightNavigationBars = lightBars
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor
             controller.show(WindowInsetsCompat.Type.systemBars())
@@ -412,6 +436,7 @@ object MenuImmersivePrefs {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 window.decorView.systemUiVisibility = 0
             }
+            return
         }
         controller.isAppearanceLightStatusBars = lightBars
         controller.isAppearanceLightNavigationBars = lightBars

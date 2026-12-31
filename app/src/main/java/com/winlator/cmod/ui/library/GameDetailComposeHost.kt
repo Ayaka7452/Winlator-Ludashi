@@ -194,23 +194,10 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         LibraryImageCache.loadViewport(imagePath, artworkWidth, artworkHeight)
     }
     val hostActivity = remember(localContext) { localContext.findComponentActivity() }
-    val detailView = LocalView.current
     DisposableEffect(hostActivity) {
-        var apply: Runnable? = null
-        if (hostActivity != null) {
-            // Same artwork treatment as the landscape library: dark top gradient, light status icons.
-            MenuImmersivePrefs.transparentBars = false
-            val runnable = Runnable { MenuImmersivePrefs.applyToActivity(hostActivity) }
-            apply = runnable
-            runnable.run()
-            detailView.post(runnable)
-        }
+        if (hostActivity != null) MenuImmersivePrefs.enterArtworkBars(hostActivity)
         onDispose {
-            apply?.let { detailView.removeCallbacks(it) }
-            if (hostActivity != null) {
-                MenuImmersivePrefs.transparentBars = null
-                MenuImmersivePrefs.applyToActivity(hostActivity)
-            }
+            if (hostActivity != null) MenuImmersivePrefs.exitArtworkBars(hostActivity)
         }
     }
     var resumeSerial by remember { mutableIntStateOf(0) }
