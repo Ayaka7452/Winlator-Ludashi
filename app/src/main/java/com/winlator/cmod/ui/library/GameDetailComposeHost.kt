@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -209,7 +210,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         val applyTransparentBars = Runnable {
             if (window == null) return@Runnable
             WindowCompat.setDecorFitsSystemWindows(window, false)
-            window.statusBarColor = Color.Transparent
+            window.statusBarColor = Color.Transparent.toArgb()
             WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = lightStatusIcons
         }
         applyTransparentBars.run()

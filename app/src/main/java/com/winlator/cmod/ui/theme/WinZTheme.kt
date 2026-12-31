@@ -402,13 +402,13 @@ object MenuImmersivePrefs {
     }
 
     @JvmStatic
-    fun splashThemeRes(context: Context): Int = when (currentTheme(context)) {
+    fun splashThemeRes(context: Context): Int = when (WinlatorThemeManager.currentTheme(context)) {
         WinlatorThemeType.WHITE -> R.style.Theme_AppSplash_White
         WinlatorThemeType.BLUE -> R.style.Theme_AppSplash_Blue
         WinlatorThemeType.RED -> R.style.Theme_AppSplash_Red
         WinlatorThemeType.PURPLE -> R.style.Theme_AppSplash_Purple
         WinlatorThemeType.CUSTOM -> {
-            val background = Color(customAppearance().background)
+            val background = Color(WinlatorThemeManager.customAppearance().background)
             if (background.luminance() > .45f) R.style.Theme_AppSplash_White else R.style.Theme_AppSplash
         }
         WinlatorThemeType.SYSTEM -> {
