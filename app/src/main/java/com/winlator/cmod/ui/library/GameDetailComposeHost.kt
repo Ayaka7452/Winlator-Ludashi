@@ -195,19 +195,12 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         LibraryImageCache.loadViewport(imagePath, artworkWidth, artworkHeight)
     }
     val hostActivity = remember(localContext) { localContext.findComponentActivity() }
-    val scheme = MaterialTheme.colorScheme
     val detailView = LocalView.current
-    val topArtworkLuminance = remember(artwork, landscape) {
-        runCatching { artwork?.topEdgeLuminance() }.getOrNull()?.let { lum ->
-            lum * (1f - if (landscape) 0.32f else 0.22f)
-        }
-    }
-    val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
-    DisposableEffect(hostActivity, lightStatusIcons) {
-        val previous = MenuImmersivePrefs.transparentBars
+    DisposableEffect(hostActivity) {
         var apply: Runnable? = null
         if (hostActivity != null) {
-            MenuImmersivePrefs.transparentBars = lightStatusIcons
+            // Same artwork treatment as the landscape library: dark top gradient, light status icons.
+            MenuImmersivePrefs.transparentBars = false
             val runnable = Runnable { MenuImmersivePrefs.applyToActivity(hostActivity) }
             apply = runnable
             runnable.run()
@@ -216,9 +209,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         onDispose {
             apply?.let { detailView.removeCallbacks(it) }
             if (hostActivity != null) {
-                // Restore the underlying screen's bar override instead of clearing it,
-                // so returning to an artwork-backed library never flashes a solid bar.
-                MenuImmersivePrefs.transparentBars = previous
+                MenuImmersivePrefs.transparentBars = null
                 MenuImmersivePrefs.applyToActivity(hostActivity)
             }
         }

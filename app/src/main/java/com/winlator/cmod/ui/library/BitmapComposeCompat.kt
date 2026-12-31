@@ -121,29 +121,8 @@ import java.io.File
 internal val LocalLibraryDataReady = androidx.compose.runtime.compositionLocalOf { true }
 
 internal val LocalShowUninstalled = androidx.compose.runtime.compositionLocalOf<MutableState<Boolean>> { error("Library filter state missing") }
-internal val LocalLibraryBackdropLuminance = androidx.compose.runtime.compositionLocalOf<Float?> { null }
 
 internal fun Bitmap.asImageBitmap(): ImageBitmap = this.composeAsImageBitmap()
-
-internal fun Bitmap.topEdgeLuminance(): Float? {
-    if (isRecycled || width <= 0 || height <= 0) return null
-    val rows = minOf(height, 80).coerceAtLeast(1)
-    val stepY = maxOf(1, rows / 8)
-    val stepX = maxOf(1, width / 16)
-    var sum = 0f
-    var count = 0
-    for (y in 0 until rows step stepY) {
-        for (x in 0 until width step stepX) {
-            val pixel = getPixel(x, y)
-            val r = (pixel shr 16 and 0xFF) / 255f
-            val g = (pixel shr 8 and 0xFF) / 255f
-            val b = (pixel and 0xFF) / 255f
-            sum += 0.2126f * r + 0.7152f * g + 0.0722f * b
-            count++
-        }
-    }
-    return if (count > 0) sum / count else null
-}
 
 @Composable
 internal fun LibraryRoot(
@@ -240,7 +219,6 @@ internal fun LibraryRoot(
     DisposableEffect(activity, artworkBackdrop) {
         // Same transparent bar treatment as the game detail screen; the artwork's
         // top gradient is dark in both landscape layouts, so icons stay light.
-        val previous = MenuImmersivePrefs.transparentBars
         var apply: Runnable? = null
         if (activity != null && artworkBackdrop) {
             MenuImmersivePrefs.transparentBars = false
@@ -252,7 +230,7 @@ internal fun LibraryRoot(
         onDispose {
             apply?.let { rootView.removeCallbacks(it) }
             if (activity != null && artworkBackdrop) {
-                MenuImmersivePrefs.transparentBars = previous
+                MenuImmersivePrefs.transparentBars = null
                 MenuImmersivePrefs.applyToActivity(activity)
             }
         }
@@ -774,29 +752,30 @@ private fun LibraryStoreLabel(item: LibraryItem, onArtwork: Boolean) {
     }
 }
 
+// Same artwork treatment as LibraryTopIcon and LandscapeStatusCluster.
+private val ArtworkChipText = Color.White.copy(alpha = 0.9f)
+private val ArtworkChipFill = Color.Black.copy(alpha = 0.42f)
+private val ArtworkChipBorder = Color.White.copy(alpha = 0.14f)
+
 @Composable
 private fun LibraryFilters(filter: LibraryFilter, select: (LibraryFilter) -> Unit, mask: Int, stores: (Int) -> Unit, onArtwork: Boolean = false) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val showUninstalled = LocalShowUninstalled.current
-    val lightBackdrop = onArtwork && (LocalLibraryBackdropLuminance.current ?: 0f) >= 0.45f
-    val backdropText = if (lightBackdrop) Color.Black else Color.White
-    val backdropFill = if (lightBackdrop) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.20f)
-    val backdropBorder = if (lightBackdrop) Color.Black.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.30f)
     Row(Modifier.padding(vertical = if (LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp) 4.dp else 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf(LibraryFilter.All, LibraryFilter.Favorites, LibraryFilter.Recent).forEach { option ->
-            LibraryFilterChip(option.name, option == filter, onArtwork, backdropText, backdropFill, backdropBorder) { select(option) }
+            LibraryFilterChip(option.name, option == filter, onArtwork) { select(option) }
         }
         Box {
             val filtered = mask != 31
-            val storeText = if (onArtwork && !filtered) backdropText else MaterialTheme.colorScheme.onSurface
+            val storeText = if (onArtwork && !filtered) ArtworkChipText else MaterialTheme.colorScheme.onSurface
             Surface(
                 onClick = { expanded = true },
                 modifier = Modifier.gamepadFocusRing(10.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = if (filtered) MaterialTheme.colorScheme.surfaceVariant else if (onArtwork) backdropFill else Color.Transparent,
+                color = if (filtered) MaterialTheme.colorScheme.surfaceVariant else if (onArtwork) ArtworkChipFill else Color.Transparent,
                 contentColor = storeText,
-                border = BorderStroke(1.dp, if (filtered) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else if (onArtwork) backdropBorder else MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, if (filtered) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else if (onArtwork) ArtworkChipBorder else MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -828,14 +807,14 @@ private fun LibraryFilters(filter: LibraryFilter, select: (LibraryFilter) -> Uni
 }
 
 @Composable
-private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boolean = false, backdropText: Color = Color.White, backdropFill: Color = Color.Transparent, backdropBorder: Color = Color.White, click: () -> Unit) {
+private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boolean = false, click: () -> Unit) {
     Surface(
         onClick = click,
         modifier = Modifier.gamepadFocusRing(10.dp),
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else if (onArtwork) backdropFill else Color.Transparent,
-        contentColor = if (onArtwork && !selected) backdropText else MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, if (onArtwork && !selected) backdropBorder else MaterialTheme.colorScheme.outlineVariant)
+        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else if (onArtwork) ArtworkChipFill else Color.Transparent,
+        contentColor = if (onArtwork && !selected) ArtworkChipText else MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, if (onArtwork && !selected) ArtworkChipBorder else MaterialTheme.colorScheme.outlineVariant)
     ) { Text(label, Modifier.padding(horizontal = 15.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge) }
 }
 
