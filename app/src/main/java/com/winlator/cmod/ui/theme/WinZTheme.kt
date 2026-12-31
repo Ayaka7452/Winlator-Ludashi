@@ -372,10 +372,10 @@ object MenuImmersivePrefs {
         enabledState.value = enabled
     }
 
-    // Non-null while the game detail screen is open; value maps to isAppearanceLightStatusBars.
+    // Non-null while an artwork-backed screen is open; value maps to isAppearanceLightStatusBars.
     @Volatile
     @JvmStatic
-    var detailTransparentBars: Boolean? = null
+    var transparentBars: Boolean? = null
 
     @JvmStatic
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
@@ -393,14 +393,14 @@ object MenuImmersivePrefs {
                     WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
                     WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
             )
-            val detailLight = detailTransparentBars
-            if (detailLight != null) {
+            val artworkLight = transparentBars
+            if (artworkLight != null) {
                 WindowCompat.setDecorFitsSystemWindows(window, false)
                 window.statusBarColor = android.graphics.Color.TRANSPARENT
                 window.navigationBarColor = android.graphics.Color.TRANSPARENT
                 controller.show(WindowInsetsCompat.Type.systemBars())
-                controller.isAppearanceLightStatusBars = detailLight
-                controller.isAppearanceLightNavigationBars = detailLight
+                controller.isAppearanceLightStatusBars = artworkLight
+                controller.isAppearanceLightNavigationBars = artworkLight
                 return
             }
             WindowCompat.setDecorFitsSystemWindows(window, true)

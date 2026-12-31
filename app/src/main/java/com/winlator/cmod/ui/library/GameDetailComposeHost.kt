@@ -206,7 +206,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     DisposableEffect(hostActivity, lightStatusIcons) {
         var apply: Runnable? = null
         if (hostActivity != null) {
-            MenuImmersivePrefs.detailTransparentBars = lightStatusIcons
+            MenuImmersivePrefs.transparentBars = lightStatusIcons
             val runnable = Runnable { MenuImmersivePrefs.applyToActivity(hostActivity) }
             apply = runnable
             runnable.run()
@@ -215,7 +215,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         onDispose {
             apply?.let { detailView.removeCallbacks(it) }
             if (hostActivity != null) {
-                MenuImmersivePrefs.detailTransparentBars = null
+                MenuImmersivePrefs.transparentBars = null
                 MenuImmersivePrefs.applyToActivity(hostActivity)
             }
         }
@@ -288,26 +288,6 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
             else PortraitDetail(title, subtitle, artwork, favorite, stats, callbacks, toggle)
         }
     }
-}
-
-private fun Bitmap.topEdgeLuminance(): Float? {
-    if (isRecycled || width <= 0 || height <= 0) return null
-    val rows = minOf(height, 80).coerceAtLeast(1)
-    val stepY = maxOf(1, rows / 8)
-    val stepX = maxOf(1, width / 16)
-    var sum = 0f
-    var count = 0
-    for (y in 0 until rows step stepY) {
-        for (x in 0 until width step stepX) {
-            val pixel = getPixel(x, y)
-            val r = (pixel shr 16 and 0xFF) / 255f
-            val g = (pixel shr 8 and 0xFF) / 255f
-            val b = (pixel and 0xFF) / 255f
-            sum += 0.2126f * r + 0.7152f * g + 0.0722f * b
-            count++
-        }
-    }
-    return if (count > 0) sum / count else null
 }
 
 @Composable

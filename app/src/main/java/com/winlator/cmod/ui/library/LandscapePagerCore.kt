@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -36,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -142,8 +144,9 @@ internal fun LandscapePagerCore(
     }
 
     val motion = rememberIdleArtworkClock(pager)
+    var backdropLuminance by remember { mutableStateOf<Float?>(null) }
     Box(Modifier.fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)) {
-        LibraryBackdropLayer(items, pager, motion, callbacks)
+        LibraryBackdropLayer(items, pager, motion, callbacks) { backdropLuminance = it }
         val horizontalShade = remember { Brush.horizontalGradient(listOf(Color.Black.copy(.84f), Color.Black.copy(.48f), Color.Black.copy(.20f))) }
         val verticalShade = remember {
             Brush.verticalGradient(
@@ -155,14 +158,16 @@ internal fun LandscapePagerCore(
         }
         Box(Modifier.fillMaxSize().background(horizontalShade))
         Box(Modifier.fillMaxSize().background(verticalShade))
-        Column(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 6.dp)) {
-            // The header does not observe the pager's frame-by-frame position or artwork state.
-            header()
-            Spacer(Modifier.size(9.dp))
-            Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                LibraryCoverRail(items, pager, motion, callbacks, Modifier.weight(1.16f).fillMaxHeight())
-                Spacer(Modifier.width(26.dp))
-                LibraryFocusedActions(items, pager, callbacks, footerActions, Modifier.weight(.9f))
+        CompositionLocalProvider(LocalLibraryBackdropLuminance provides backdropLuminance) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 26.dp, vertical = 6.dp)) {
+                // The header does not observe the pager's frame-by-frame position or artwork state.
+                header()
+                Spacer(Modifier.size(9.dp))
+                Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    LibraryCoverRail(items, pager, motion, callbacks, Modifier.weight(1.16f).fillMaxHeight())
+                    Spacer(Modifier.width(26.dp))
+                    LibraryFocusedActions(items, pager, callbacks, footerActions, Modifier.weight(.9f))
+                }
             }
         }
     }
@@ -225,7 +230,8 @@ private fun LibraryBackdropLayer(
     items: List<LibraryItem>,
     pager: PagerState,
     motion: State<Float>,
-    callbacks: LibraryCallbacks
+    callbacks: LibraryCallbacks,
+    onLuminance: (Float?) -> Unit
 ) {
     // Do not launch decodes for every game crossed by a fast fling.
     val index = pager.settledPage.coerceIn(items.indices)
@@ -301,6 +307,10 @@ private fun LibraryBackdropLayer(
             }, contentScale = ContentScale.Crop)
         }
         val shown = current
+        LaunchedEffect(shown) {
+            val luminance = withContext(Dispatchers.IO) { shown?.topEdgeLuminance() }
+            onLuminance(luminance)
+        }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = reveal.value }) {
             if (shown == null) Box(Modifier.fillMaxSize().background(neutral))
             else {
