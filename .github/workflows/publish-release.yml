@@ -1,0 +1,40 @@
+name: Publish signed Release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Signed build run id'
+        required: true
+        default: '52931158920'
+      artifact:
+        description: 'Artifact name'
+        required: true
+        default: 'Winlator-5.1-4-r1-vanilla'
+      tag:
+        description: 'Release tag'
+        required: true
+        default: '5.1-signed'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download signed APK artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" \
+            -n "${{ inputs.artifact }}" -D dist
+          ls -lh dist
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+            --title "Winlator 5.1 (signed)" \
+            --notes "Changed the dark icon to the original white one and fix some UI bugs." \
+            dist/app-release.apk
