@@ -119,7 +119,7 @@
 
         <activity
             android:name="com.winlator.cmod.MainActivity"
-            android:theme="@style/AppTheme.Dark"
+            android:theme="@style/Theme.AppSplash"
             android:screenOrientation="sensor"
             android:exported="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation">

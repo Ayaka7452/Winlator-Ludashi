@@ -174,6 +174,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             sharedPreferences.edit().putBoolean("dark_mode", true).apply();
         }
 
+        androidx.core.splashscreen.SplashScreen splashScreen =
+                androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
 
         if (isDarkMode) {
@@ -183,6 +185,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
             setTheme(R.style.AppTheme);
         }
+        splashScreen.setTheme(com.winlator.cmod.ui.theme.MenuImmersivePrefs.splashThemeRes(this));
 
         super.onCreate(savedInstanceState);
         com.winlator.cmod.ui.UiStrings.install(this);

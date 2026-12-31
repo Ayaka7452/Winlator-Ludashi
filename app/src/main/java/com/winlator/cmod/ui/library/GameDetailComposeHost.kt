@@ -180,30 +180,6 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     val context = LocalContext.current.applicationContext
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     if (landscape) KeepLandscapeChromeHidden(activity, restoreChromeOnPortrait = false)
-    val hostActivity = remember(context) { context.findComponentActivity() }
-    val scheme = MaterialTheme.colorScheme
-    val detailView = LocalView.current
-    val topArtworkLuminance = remember(artwork, landscape) {
-        runCatching { artwork?.topEdgeLuminance() }.getOrNull()?.let { lum ->
-            lum * (1f - if (landscape) 0.32f else 0.22f)
-        }
-    }
-    val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
-    DisposableEffect(hostActivity, detailView, lightStatusIcons) {
-        val window = hostActivity?.window
-        val applyTransparentBars = Runnable {
-            if (window == null) return@Runnable
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            window.statusBarColor = Color.TRANSPARENT
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = lightStatusIcons
-        }
-        applyTransparentBars.run()
-        detailView.post(applyTransparentBars)
-        onDispose {
-            detailView.removeCallbacks(applyTransparentBars)
-            hostActivity?.let { MenuImmersivePrefs.applyToActivity(it) }
-        }
-    }
     DisposableEffect(activity, landscape) {
         activity?.setBottomNavigationVisible(false)
         activity?.setMainToolbarVisible(false)
@@ -218,6 +194,30 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     val artworkHeight = metrics.heightPixels.coerceIn(1, 1440)
     val artwork = rememberLibraryArtwork(imagePath, fallback, artworkWidth, artworkHeight) {
         LibraryImageCache.loadViewport(imagePath, artworkWidth, artworkHeight)
+    }
+    val hostActivity = remember(context) { context.findComponentActivity() }
+    val scheme = MaterialTheme.colorScheme
+    val detailView = LocalView.current
+    val topArtworkLuminance = remember(artwork, landscape) {
+        runCatching { artwork?.topEdgeLuminance() }.getOrNull()?.let { lum ->
+            lum * (1f - if (landscape) 0.32f else 0.22f)
+        }
+    }
+    val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
+    DisposableEffect(hostActivity, detailView, lightStatusIcons) {
+        val window = hostActivity?.window
+        val applyTransparentBars = Runnable {
+            if (window == null) return@Runnable
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.statusBarColor = Color.Transparent
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = lightStatusIcons
+        }
+        applyTransparentBars.run()
+        detailView.post(applyTransparentBars)
+        onDispose {
+            detailView.removeCallbacks(applyTransparentBars)
+            hostActivity?.let { MenuImmersivePrefs.applyToActivity(it) }
+        }
     }
     var resumeSerial by remember { mutableIntStateOf(0) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current

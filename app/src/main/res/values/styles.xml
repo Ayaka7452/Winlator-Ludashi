@@ -786,6 +786,24 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:textStyle">normal</item>
     </style>
+
+    <!-- Runtime-selected splash themes; background follows the active Winlator theme -->
+    <style name="Theme.AppSplash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Dark</item>
+    </style>
+    <style name="Theme.AppSplash.White" parent="Theme.AppSplash">
+        <item name="windowSplashScreenBackground">#F0F1F4</item>
+    </style>
+    <style name="Theme.AppSplash.Blue" parent="Theme.AppSplash">
+        <item name="windowSplashScreenBackground">#050A12</item>
+    </style>
+    <style name="Theme.AppSplash.Red" parent="Theme.AppSplash">
+        <item name="windowSplashScreenBackground">#0C0607</item>
+    </style>
+    <style name="Theme.AppSplash.Purple" parent="Theme.AppSplash">
+        <item name="windowSplashScreenBackground">#0E0A13</item>
+    </style>
 </resources>
     <!--
 
