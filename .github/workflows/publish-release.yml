@@ -5,15 +5,12 @@ on:
       run_id:
         description: 'Signed build run id'
         required: true
-        default: '52931158920'
       artifact:
         description: 'Artifact name'
         required: true
-        default: 'Winlator-5.1-4-r1-vanilla'
       tag:
         description: 'Release tag'
         required: true
-        default: '5.1-signed'
 
 permissions:
   contents: write

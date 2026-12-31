@@ -287,7 +287,6 @@ public class ShortcutsFragment extends Fragment {
         MenuItem addItem = menu.add(0, MENU_FILE_MANAGER, 2, com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_open_file_manager));
         addItem.setIcon(R.drawable.ui_ic_add);
         addItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-        tintLibraryMenu(menu);
     }
 
     @Override
