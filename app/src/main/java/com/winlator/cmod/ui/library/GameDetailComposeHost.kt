@@ -362,7 +362,7 @@ private tailrec fun Context.findComponentActivity(): androidx.activity.Component
 private fun ArtControls(favorite: Boolean, toggle: () -> Unit) {
     val context = LocalContext.current
     val activity = remember(context) { context.findComponentActivity() }
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         ArtButton({
             if (activity is MainActivity) activity.onBackPressed()
             else activity?.onBackPressedDispatcher?.onBackPressed()
