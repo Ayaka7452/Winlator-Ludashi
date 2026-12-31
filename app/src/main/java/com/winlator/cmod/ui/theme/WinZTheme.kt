@@ -16,6 +16,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.ColorStateList
 import android.view.View
+import android.view.WindowManager
 import androidx.appcompat.widget.Toolbar
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -382,6 +383,11 @@ object MenuImmersivePrefs {
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         } else {
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_FULLSCREEN or
+                    WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                    WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+            )
             WindowCompat.setDecorFitsSystemWindows(window, true)
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor

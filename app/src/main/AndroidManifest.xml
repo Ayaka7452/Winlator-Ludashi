@@ -82,7 +82,7 @@
 
         <activity
             android:name="com.winlator.cmod.OnboardingActivity"
-            android:theme="@style/AppThemeFullscreen.Dark"
+            android:theme="@style/AppTheme.Dark"
             android:screenOrientation="sensor"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
             android:exported="false" />
@@ -95,7 +95,7 @@
 
         <activity
             android:name="com.winlator.cmod.ui.settings.GpuTestsActivity"
-            android:theme="@style/AppThemeFullscreen.Dark"
+            android:theme="@style/AppTheme.Dark"
             android:screenOrientation="sensor"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
@@ -103,7 +103,7 @@
 
         <activity
             android:name="com.winlator.cmod.ui.settings.WinlatorLabsActivity"
-            android:theme="@style/AppThemeFullscreen.Dark"
+            android:theme="@style/AppTheme.Dark"
             android:screenOrientation="sensor"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
@@ -111,7 +111,7 @@
 
         <activity
             android:name="com.winlator.cmod.ui.settings.ContainersSettingsActivity"
-            android:theme="@style/AppThemeFullscreen.Dark"
+            android:theme="@style/AppTheme.Dark"
             android:screenOrientation="sensor"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
