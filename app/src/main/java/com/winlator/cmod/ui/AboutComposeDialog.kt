@@ -2,6 +2,7 @@ package com.winlator.cmod.ui
 
 import android.app.Activity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -91,18 +92,20 @@ object AboutComposeDialog {
                     }
                 }
                 HorizontalDivider()
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(uiStr(R.string.app_info_developed_by), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { uri.openUri("https://github.com/StevenMXZ") },
-                        modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().height(36.dp)
+                        .clickable(onClick = { uri.openUri("https://github.com/StevenMXZ") }),
+                        verticalAlignment = Alignment.CenterVertically) {
                         Text("StevenMXZ", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface)
                         Text(uiStr(R.string.app_info_maintainer), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = { uri.openUri("https://github.com/Ayaka7452") },
-                        modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().height(36.dp)
+                        .clickable(onClick = { uri.openUri("https://github.com/Ayaka7452") }),
+                        verticalAlignment = Alignment.CenterVertically) {
                         Text("Ayaka7452", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface)
                         Text("UIFix", style = MaterialTheme.typography.bodySmall,
