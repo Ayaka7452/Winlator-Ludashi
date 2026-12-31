@@ -744,7 +744,7 @@ public class OnboardingActivity extends AppCompatActivity {
             com.winlator.cmod.ui.ThemedAlertHost.info(this, "Runtime is in use", profile.verName + " cannot be deleted because it is used by " + using + ".");
             return;
         }
-        com.winlator.cmod.ui.ThemedAlertHost.confirm(this, "Delete component?", "The installed files will be removed from Winlator AyakaMod.", "Delete", () -> removeContent(profile, componentId), true);
+        com.winlator.cmod.ui.ThemedAlertHost.confirm(this, "Delete component?", "The installed files will be removed from Winlator.", "Delete", () -> removeContent(profile, componentId), true);
     }
 
     private void requestRemoveProtonPackage(ComponentItem item, String componentId) {
@@ -754,7 +754,7 @@ public class OnboardingActivity extends AppCompatActivity {
             com.winlator.cmod.ui.ThemedAlertHost.info(this, "Runtime is in use", item.name + " cannot be deleted because it is used by " + using + ".");
             return;
         }
-        com.winlator.cmod.ui.ThemedAlertHost.confirm(this, "Delete component?", "The installed files will be removed from Winlator AyakaMod.", "Delete", () -> {
+        com.winlator.cmod.ui.ThemedAlertHost.confirm(this, "Delete component?", "The installed files will be removed from Winlator.", "Delete", () -> {
                     if (installBusy) return;
                     installBusy = true;
                     composeController.setInstallBusy(componentId, true);

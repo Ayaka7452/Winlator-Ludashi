@@ -1,5 +1,5 @@
 <resources>
-    <string name="gog_library_subtitle">Sua biblioteca GOG no Winlator AyakaMod</string>
+    <string name="gog_library_subtitle">Sua biblioteca GOG no Winlator</string>
     <string name="gog_sign_in">Entrar na GOG</string>
     <string name="gog_sign_out">Sair da GOG</string>
     <string name="gog_games">Jogos</string>

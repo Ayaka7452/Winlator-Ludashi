@@ -41,7 +41,7 @@ class SteamService : Service() {
                 else com.winlator.cmod.stores.DownloadNotifications.downloadsIntent(context, "Steam")
             val open = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             return Notification.Builder(context, "steam").setSmallIcon(R.drawable.ic_steam)
-                .setContentTitle("Winlator AyakaMod · Steam")
+                .setContentTitle("Winlator · Steam")
                 .setContentText(message ?: context.getString(R.string.ludashi_steam_session))
                 .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).build()
         }
