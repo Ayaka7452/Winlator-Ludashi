@@ -30,7 +30,7 @@ certificate="$sign_dir/certificate.der"
 keytool -exportcert -keystore "$sign_dir/upstream.p12" \
     -storepass:env LUDASHI_STORE_PASSWORD -alias upstream -file "$certificate" >/dev/null
 actual=$(sha256sum "$certificate" | cut -d' ' -f1)
-expected=e870d1c67cd197d13c52bc187632b9bbeff233d5abe0fb81a2833bf8f74a55ef
+expected=00d07381faac41b025a41f533d880bf530c48a79491dfe4832ff8e788489cb74
 if [ "$actual" != "$expected" ]; then
     echo 'Upstream signing certificate does not match the established update identity.' >&2
     exit 1
