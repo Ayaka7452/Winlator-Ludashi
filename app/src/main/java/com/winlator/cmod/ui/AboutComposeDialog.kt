@@ -101,6 +101,13 @@ object AboutComposeDialog {
                         Text(uiStr(R.string.app_info_maintainer), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    TextButton(onClick = { uri.openUri("https://github.com/Ayaka7452") },
+                        modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 8.dp)) {
+                        Text("Ayaka7452", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        Text("UIFix", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 HorizontalDivider()
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
