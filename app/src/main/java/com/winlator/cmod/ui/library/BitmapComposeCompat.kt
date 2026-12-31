@@ -970,16 +970,17 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                     if (item.favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                     favoriteLabel,
                     Modifier.weight(1f),
-                    horizontal = landscape
+                    horizontal = landscape,
+                    showLabel = landscape
                 ) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_FAVORITE)
                 }
-                LibraryActionTileCompat(Icons.Outlined.Settings, "Configure", Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.Settings, "Configure", Modifier.weight(1f), horizontal = landscape, showLabel = landscape) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS)
                 }
-                LibraryActionTileCompat(Icons.Outlined.Photo, "Artwork", Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.Photo, "Artwork", Modifier.weight(1f), horizontal = landscape, showLabel = landscape) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_ICON)
                 }
@@ -988,15 +989,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                LibraryActionTileCompat(Icons.Outlined.Home, "Home screen", Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.Home, "Home screen", Modifier.weight(1f), horizontal = landscape, showLabel = landscape) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_HOME)
                 }
-                LibraryActionTileCompat(Icons.Outlined.ContentCopy, "Clone", Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.ContentCopy, "Clone", Modifier.weight(1f), horizontal = landscape, showLabel = landscape) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_CLONE)
                 }
-                LibraryActionTileCompat(Icons.Outlined.FileUpload, "Export", Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.FileUpload, "Export", Modifier.weight(1f), horizontal = landscape, showLabel = landscape) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_EXPORT)
                 }
@@ -1022,6 +1023,7 @@ private fun LibraryActionTileCompat(
     modifier: Modifier,
     destructive: Boolean = false,
     horizontal: Boolean = false,
+    showLabel: Boolean = true,
     click: () -> Unit
 ) {
     val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -1039,21 +1041,24 @@ private fun LibraryActionTileCompat(
         )
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = if (horizontal) 13.dp else 12.dp,
-                vertical = if (horizontal) 9.dp else 10.dp
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = if (!showLabel) 12.dp else if (horizontal) 13.dp else 12.dp,
+                vertical = if (!showLabel) 14.dp else if (horizontal) 9.dp else 10.dp
             ),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, null, modifier = Modifier.size(if (horizontal) 21.dp else 23.dp), tint = tint)
-            Spacer(Modifier.width(9.dp))
-            Text(
-                label,
-                style = if (horizontal) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Icon(icon, null, modifier = Modifier.size(if (!showLabel) 26.dp else if (horizontal) 21.dp else 23.dp), tint = tint)
+            if (showLabel) {
+                Spacer(Modifier.width(9.dp))
+                Text(
+                    label,
+                    style = if (horizontal) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

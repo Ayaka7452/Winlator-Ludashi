@@ -402,6 +402,12 @@ object MenuImmersivePrefs {
     }
 
     @JvmStatic
+    fun toolbarIconTint(context: Context): Int {
+        val scheme = winlatorColorScheme(WinlatorThemeManager.currentTheme(context), context)
+        return scheme.onSurface.toArgb()
+    }
+
+    @JvmStatic
     fun themeBarColors(context: Context): Pair<Int, Boolean> {
         val scheme = winlatorColorScheme(WinlatorThemeManager.currentTheme(context), context)
         return scheme.background.toArgb() to (scheme.background.luminance() > .45f)
@@ -460,11 +466,15 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
             toolbar?.setBackgroundColor(surface)
             toolbar?.setTitleTextColor(onSurface)
             toolbar?.navigationIcon = toolbar?.navigationIcon?.mutate()?.apply { setTint(onSurface) }
-            toolbar?.menu?.let { menu ->
-                for (i in 0 until menu.size()) {
-                    menu.getItem(i).icon?.mutate()?.setTint(onSurface)
+            val tintToolbarMenu = Runnable {
+                toolbar?.menu?.let { menu ->
+                    for (i in 0 until menu.size()) {
+                        menu.getItem(i).icon?.mutate()?.setTint(onSurface)
+                    }
                 }
             }
+            tintToolbarMenu.run()
+            toolbar?.post(tintToolbarMenu)
 
             val selectedStates = arrayOf(
                 intArrayOf(AndroidR.attr.state_checked),
@@ -492,7 +502,7 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
                 drawer.itemTextColor = ColorStateList.valueOf(onSurface)
             }
         }
-        onDispose { }
+        onDispose { toolbar?.removeCallbacks(tintToolbarMenu) }
     }
 }
 

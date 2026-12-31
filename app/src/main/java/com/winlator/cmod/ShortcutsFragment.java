@@ -287,6 +287,26 @@ public class ShortcutsFragment extends Fragment {
         MenuItem addItem = menu.add(0, MENU_FILE_MANAGER, 2, com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_open_file_manager));
         addItem.setIcon(R.drawable.ui_ic_add);
         addItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        tintLibraryMenu(menu);
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        tintLibraryMenu(menu);
+    }
+
+    private void tintLibraryMenu(@NonNull Menu menu) {
+        int tint = com.winlator.cmod.ui.theme.MenuImmersivePrefs.toolbarIconTint(requireContext());
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (item.getIcon() != null) item.getIcon().mutate().setTint(tint);
+            View action = item.getActionView();
+            if (action instanceof ViewGroup) {
+                android.widget.ImageView searchButton = action.findViewById(androidx.appcompat.R.id.search_button);
+                if (searchButton != null) searchButton.setColorFilter(tint, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+        }
     }
 
     @Override

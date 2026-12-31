@@ -428,13 +428,14 @@ fun SteamOsStoreHubScreen(
             CompositionLocalProvider(LocalStoreSearchOpen provides searchOpen) {
                 hubBody(Modifier.fillMaxSize())
             }
-            topChrome(true, Modifier.align(Alignment.TopCenter).zIndex(10f))
+            topChrome(true, Modifier.align(Alignment.TopCenter).statusBarsPadding().zIndex(10f))
         }
     } else {
         Column(
             Modifier
                 .fillMaxSize()
                 .storeBackground()
+                .statusBarsPadding()
                 .imePadding()
         ) {
             topChrome(false, Modifier)

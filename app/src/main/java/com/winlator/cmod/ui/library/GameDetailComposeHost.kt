@@ -33,6 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
@@ -177,6 +180,30 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     val context = LocalContext.current.applicationContext
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     if (landscape) KeepLandscapeChromeHidden(activity, restoreChromeOnPortrait = false)
+    val hostActivity = remember(context) { context.findComponentActivity() }
+    val scheme = MaterialTheme.colorScheme
+    val detailView = LocalView.current
+    val topArtworkLuminance = remember(artwork, landscape) {
+        runCatching { artwork?.topEdgeLuminance() }.getOrNull()?.let { lum ->
+            lum * (1f - if (landscape) 0.32f else 0.22f)
+        }
+    }
+    val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
+    DisposableEffect(hostActivity, detailView, lightStatusIcons) {
+        val window = hostActivity?.window
+        val applyTransparentBars = Runnable {
+            if (window == null) return@Runnable
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.statusBarColor = Color.TRANSPARENT
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = lightStatusIcons
+        }
+        applyTransparentBars.run()
+        detailView.post(applyTransparentBars)
+        onDispose {
+            detailView.removeCallbacks(applyTransparentBars)
+            hostActivity?.let { MenuImmersivePrefs.applyToActivity(it) }
+        }
+    }
     DisposableEffect(activity, landscape) {
         activity?.setBottomNavigationVisible(false)
         activity?.setMainToolbarVisible(false)
@@ -262,6 +289,26 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     }
 }
 
+private fun Bitmap.topEdgeLuminance(): Float? {
+    if (isRecycled || width <= 0 || height <= 0) return null
+    val rows = minOf(height, 80).coerceAtLeast(1)
+    val stepY = maxOf(1, rows / 8)
+    val stepX = maxOf(1, width / 16)
+    var sum = 0f
+    var count = 0
+    for (y in 0 until rows step stepY) {
+        for (x in 0 until width step stepX) {
+            val pixel = getPixel(x, y)
+            val r = (pixel shr 16 and 0xFF) / 255f
+            val g = (pixel shr 8 and 0xFF) / 255f
+            val b = (pixel and 0xFF) / 255f
+            sum += 0.2126f * r + 0.7152f * g + 0.0722f * b
+            count++
+        }
+    }
+    return if (count > 0) sum / count else null
+}
+
 @Composable
 private fun Artwork(artwork: Bitmap?, modifier: Modifier, landscape: Boolean = false) {
     Box(modifier.clipToBounds().background(MaterialTheme.colorScheme.background)) {
@@ -314,7 +361,7 @@ private tailrec fun Context.findComponentActivity(): androidx.activity.Component
 private fun ArtControls(favorite: Boolean, toggle: () -> Unit) {
     val context = LocalContext.current
     val activity = remember(context) { context.findComponentActivity() }
-    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         ArtButton({
             if (activity is MainActivity) activity.onBackPressed()
             else activity?.onBackPressedDispatcher?.onBackPressed()
@@ -341,6 +388,7 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                .navigationBarsPadding()
         ) {
             ArtControls(favorite, toggle)
             val heroWidth = (maxWidth * 0.45f).coerceIn(320.dp, 410.dp)
@@ -490,7 +538,7 @@ private fun LandscapeStatsStrip(stats: GameStats) {
 @Composable
 private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, favorite: Boolean, stats: GameStats, callbacks: GameDetailCallbacks, toggle: () -> Unit) {
     // One scrolling column: title, two-column statistics and actions stay reachable at large fonts.
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.28f)) {
             Artwork(artwork, Modifier.fillMaxSize())
             ArtControls(favorite, toggle)
