@@ -34,9 +34,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toArgb
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
@@ -178,7 +175,8 @@ private val LocalSteamMode = compositionLocalOf { "RealSteam" }
 @Composable
 private fun GameDetailScreen(title: String, subtitle: String, artworkPath: String?, fallback: Bitmap?, initialFavorite: Boolean, shortcut: Shortcut?, callbacks: GameDetailCallbacks, steamId: Int? = null) {
     val activity = LocalContext.current as? MainActivity
-    val context = LocalContext.current.applicationContext
+    val localContext = LocalContext.current
+    val context = localContext.applicationContext
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     if (landscape) KeepLandscapeChromeHidden(activity, restoreChromeOnPortrait = false)
     DisposableEffect(activity, landscape) {
@@ -196,7 +194,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     val artwork = rememberLibraryArtwork(imagePath, fallback, artworkWidth, artworkHeight) {
         LibraryImageCache.loadViewport(imagePath, artworkWidth, artworkHeight)
     }
-    val hostActivity = remember(context) { context.findComponentActivity() }
+    val hostActivity = remember(localContext) { localContext.findComponentActivity() }
     val scheme = MaterialTheme.colorScheme
     val detailView = LocalView.current
     val topArtworkLuminance = remember(artwork, landscape) {
@@ -205,19 +203,21 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         }
     }
     val lightStatusIcons = (topArtworkLuminance ?: scheme.background.luminance()) > .45f
-    DisposableEffect(hostActivity, detailView, lightStatusIcons) {
-        val window = hostActivity?.window
-        val applyTransparentBars = Runnable {
-            if (window == null) return@Runnable
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            window.statusBarColor = Color.Transparent.toArgb()
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = lightStatusIcons
+    DisposableEffect(hostActivity, lightStatusIcons) {
+        var apply: Runnable? = null
+        if (hostActivity != null) {
+            MenuImmersivePrefs.detailTransparentBars = lightStatusIcons
+            val runnable = Runnable { MenuImmersivePrefs.applyToActivity(hostActivity) }
+            apply = runnable
+            runnable.run()
+            detailView.post(runnable)
         }
-        applyTransparentBars.run()
-        detailView.post(applyTransparentBars)
         onDispose {
-            detailView.removeCallbacks(applyTransparentBars)
-            hostActivity?.let { MenuImmersivePrefs.applyToActivity(it) }
+            apply?.let { detailView.removeCallbacks(it) }
+            if (hostActivity != null) {
+                MenuImmersivePrefs.detailTransparentBars = null
+                MenuImmersivePrefs.applyToActivity(hostActivity)
+            }
         }
     }
     var resumeSerial by remember { mutableIntStateOf(0) }
