@@ -174,7 +174,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             sharedPreferences.edit().putBoolean("dark_mode", true).apply();
         }
 
-        setTheme(com.winlator.cmod.ui.theme.MenuImmersivePrefs.splashThemeRes(this));
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
 

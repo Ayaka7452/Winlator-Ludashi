@@ -787,23 +787,11 @@
         <item name="android:textStyle">normal</item>
     </style>
 
-    <!-- Runtime-selected splash themes; background follows the active Winlator theme -->
+    <!-- Splash background follows the system light/dark mode via @color/splash_background -->
     <style name="Theme.AppSplash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.Dark</item>
-    </style>
-    <style name="Theme.AppSplash.White" parent="Theme.AppSplash">
-        <item name="windowSplashScreenBackground">#F0F1F4</item>
-    </style>
-    <style name="Theme.AppSplash.Blue" parent="Theme.AppSplash">
-        <item name="windowSplashScreenBackground">#050A12</item>
-    </style>
-    <style name="Theme.AppSplash.Red" parent="Theme.AppSplash">
-        <item name="windowSplashScreenBackground">#0C0607</item>
-    </style>
-    <style name="Theme.AppSplash.Purple" parent="Theme.AppSplash">
-        <item name="windowSplashScreenBackground">#0E0A13</item>
     </style>
 </resources>
     <!--
