@@ -267,7 +267,7 @@ jobs:
           set -euo pipefail
           old_run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [ -z "$old_run" ]; then exit 0; fi
-          old_name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$old_run/artifacts?per_page=100" | jq -r --arg sfx "$VARIANT_SUFFIX" '[.artifacts[] | select(.expired == false and (.name | test("^Winlator-Ludashi-5\\.0-[0-9]+-r[0-9]+" + $sfx + "$"))) | .name] | first // empty')
+          old_name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$old_run/artifacts?per_page=100" | jq -r --arg sfx "$VARIANT_SUFFIX" '[.artifacts[] | select(.expired == false and (.name | test("^Winlator-5\\.1-[0-9]+-r[0-9]+" + $sfx + "$"))) | .name] | first // empty')
           if [ -z "$old_name" ]; then exit 0; fi
           mkdir -p "$RUNNER_TEMP/old-apk" "$RUNNER_TEMP/delta"
           gh run download "$old_run" --repo "$GITHUB_REPOSITORY" --name "$old_name" --dir "$RUNNER_TEMP/old-apk"

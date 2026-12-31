@@ -31,7 +31,7 @@
     <application
         android:name="com.winlator.cmod.WinlatorApplication"
         android:localeConfig="@xml/locales_config"
-        android:label="Winlator Ludashi"
+        android:label="Winlator"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
@@ -160,7 +160,6 @@
             android:name="com.winlator.cmod.ControlsEditorActivity"
             android:theme="@style/AppThemeFullscreen"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false" />
 
         <activity
