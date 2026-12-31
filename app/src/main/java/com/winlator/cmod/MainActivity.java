@@ -613,7 +613,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         }
         FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
-        if (current != null) tx.setCustomAnimations(R.anim.main_tab_enter, R.anim.main_tab_exit);
         for (Fragment fragment : fm.getFragments()) {
             if (fragment == target || fragment.getId() != R.id.FLFragmentContainer || !fragment.isAdded()) continue;
             if (isRetainedMainTab(fragment)) {

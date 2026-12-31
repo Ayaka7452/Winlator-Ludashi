@@ -125,7 +125,6 @@ public class ContainersFragment extends Fragment {
 
     private void openEditor(Fragment editor) {
         getParentFragmentManager().beginTransaction()
-                        .setCustomAnimations(R.anim.main_tab_enter, 0, R.anim.main_tab_enter, 0)
                 .hide(this)
                 .setMaxLifecycle(this, androidx.lifecycle.Lifecycle.State.STARTED)
                 .add(R.id.FLFragmentContainer, editor)
