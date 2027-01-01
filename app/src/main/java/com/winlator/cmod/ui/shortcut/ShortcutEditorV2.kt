@@ -611,18 +611,23 @@ private fun ShortcutEditorContent(fragment: Fragment, shortcut: Shortcut, data: 
     }
 
     fun closeEditor() {
-        val renamed = renameShortcutV2(shortcut, state.name)
-        val shortcutsFragment = fragment as? ShortcutsFragment
-            ?: fragment.requireActivity().supportFragmentManager.fragments
-                .filterIsInstance<ShortcutsFragment>().firstOrNull()
-        if (shortcutsFragment != null) {
-            if (renamed) shortcutsFragment.loadShortcutsList()
-            else shortcutsFragment.refreshEditedShortcut(shortcut)
-        }
+        renameShortcutV2(shortcut, state.name)
+        if (fragment is ShortcutsFragment) fragment.refreshEditedShortcut(shortcut)
         close()
     }
 
     val latestCloseEditor by androidx.compose.runtime.rememberUpdatedState<() -> Unit>(::closeEditor)
+    // Dialogs receive system back through their own dispatcher, so register here too;
+    // otherwise dismissing with the back gesture skips closeEditor and the rename is never saved.
+    val backDispatcherOwner = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
+    if (backDispatcherOwner != null) {
+        androidx.activity.compose.BackHandler(enabled = true) { latestCloseEditor() }
+    }
+    // Safety net: persist the name whenever this composition leaves the screen.
+    val latestName by androidx.compose.runtime.rememberUpdatedState(state.name)
+    androidx.compose.runtime.DisposableEffect(shortcut.file.path) {
+        onDispose { runCatching { renameShortcutV2(shortcut, latestName) } }
+    }
     androidx.compose.runtime.DisposableEffect(registerBackAction) {
         registerBackAction { latestCloseEditor() }
         onDispose { registerBackAction(null) }
@@ -1749,25 +1754,36 @@ private fun parseShortcutComponentsV2(raw: String): Map<String, Int> {
     return result
 }
 
-private fun renameShortcutV2(shortcut: Shortcut, requested: String): Boolean {
+private fun renameShortcutV2(shortcut: Shortcut, requested: String) {
     val clean = requested.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
-    if (clean.isBlank() || clean == shortcut.name) return false
+    if (clean.isBlank() || clean == shortcut.name) return
 
     if (shortcut.getExtra("gogGameId").isNotBlank() || shortcut.getExtra("ludashiStore").isNotBlank()) {
         shortcut.putExtra("storeDisplayName", clean)
         shortcut.saveData()
-        return true
+        return
     }
-    val parent = shortcut.file.parentFile
+    val parent = shortcut.file.parentFile ?: return
     val oldName = shortcut.name
     val ext = shortcut.file.extension.takeIf { it.isNotBlank() } ?: "desktop"
     val target = File(parent, "$clean.$ext")
-    if (target.exists() || !shortcut.file.renameTo(target)) return false
+    if (target.exists()) return
+    if (!shortcut.file.renameTo(target)) {
+        val copied = runCatching {
+            shortcut.file.copyTo(target, overwrite = false)
+            if (!shortcut.file.delete()) {
+                target.delete()
+                false
+            } else {
+                true
+            }
+        }.getOrDefault(false)
+        if (!copied) return
+    }
 
     val oldLink = File(parent, "$oldName.lnk")
     if (oldLink.isFile) {
         val newLink = File(parent, "$clean.lnk")
         if (!newLink.exists()) oldLink.renameTo(newLink)
     }
-    return true
 }
