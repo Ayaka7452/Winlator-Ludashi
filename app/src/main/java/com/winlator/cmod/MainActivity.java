@@ -174,8 +174,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             sharedPreferences.edit().putBoolean("dark_mode", true).apply();
         }
 
-        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
+        setTheme(isDarkMode ? R.style.Theme_AppSplash_Dark : R.style.Theme_AppSplash_Light);
+        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
 
         if (isDarkMode) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);

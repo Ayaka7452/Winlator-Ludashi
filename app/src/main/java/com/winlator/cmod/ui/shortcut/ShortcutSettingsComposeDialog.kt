@@ -45,7 +45,7 @@ object ShortcutSettingsComposeDialog {
                 isAppearanceLightNavigationBars = light
             }
         }
-        dialog.setContentView(ComposeView(fragment.requireContext()).apply {
+        dialog.setContentView(ComposeView(dialog.context).apply {
             setContent { WinZTheme { ShortcutEditorV2(fragment, shortcut, dialog::dismiss) } }
         })
         dialog.show()

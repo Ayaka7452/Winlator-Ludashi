@@ -313,8 +313,9 @@ fun WinlatorTheme(content: @Composable () -> Unit) {
     HideSystemBars(colors)
     ApplyLegacyChrome(colors)
     // MainActivity handles status bar insets per screen so artwork-backed sections stay stable.
-    // Every secondary activity gets a single global inset here, so no top bar can be clipped.
-    val padStatusBar = context.findActivity() !is com.winlator.cmod.MainActivity
+    // Every secondary window gets a single global inset here, so no top bar can be clipped.
+    // Dialogs use system insets (decorFits=true) and need no Compose padding.
+    val padStatusBar = context.findDialog() == null && context.findActivity() !is com.winlator.cmod.MainActivity
     MaterialTheme(colorScheme = colors, typography = WinlatorTypography, shapes = activeThemeShapes(theme)) {
         Surface(
             color = MaterialTheme.colorScheme.background,
@@ -406,9 +407,11 @@ object MenuImmersivePrefs {
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
         val immersive = isEnabled(context)
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-        // Keep decorFits constant: switching it between screens shifts the Compose
-        // layout vertically, which makes game cards jump when leaving game details.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Keep decorFits constant for activities: switching it between screens shifts
+        // the Compose layout vertically and makes game cards jump when leaving details.
+        // Dialogs are separate windows and let the system inset their content normally.
+        val isDialog = context.findDialog() != null
+        WindowCompat.setDecorFitsSystemWindows(window, isDialog && !immersive)
         if (immersive) {
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor
@@ -423,12 +426,19 @@ object MenuImmersivePrefs {
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
         )
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         controller.show(WindowInsetsCompat.Type.systemBars())
-        val lightIcons = if (artworkBarsUsers > 0) false else lightBars
-        controller.isAppearanceLightStatusBars = lightIcons
-        controller.isAppearanceLightNavigationBars = lightIcons
+        if (isDialog) {
+            window.statusBarColor = backgroundColor
+            window.navigationBarColor = backgroundColor
+            controller.isAppearanceLightStatusBars = lightBars
+            controller.isAppearanceLightNavigationBars = lightBars
+        } else {
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            val lightIcons = if (artworkBarsUsers > 0) false else lightBars
+            controller.isAppearanceLightStatusBars = lightIcons
+            controller.isAppearanceLightNavigationBars = lightIcons
+        }
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             window.decorView.systemUiVisibility = 0
@@ -558,5 +568,11 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
 tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+tailrec fun Context.findDialog(): android.app.Dialog? = when (this) {
+    is android.app.Dialog -> this
+    is ContextWrapper -> baseContext.findDialog()
     else -> null
 }
