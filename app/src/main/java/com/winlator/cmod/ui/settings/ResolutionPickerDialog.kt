@@ -44,9 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.util.DisplayMetrics
 import android.view.WindowManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.winlator.cmod.R
@@ -327,6 +329,7 @@ internal fun ResolutionPickerDialog(
                 }
 
                 // Aspect ratio selector strip
+                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -339,7 +342,7 @@ internal fun ResolutionPickerDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         AspectOptionCard(
-                            label = stringResource(R.string.ui_aspect_fullscreen),
+                            label = if (isLandscape) stringResource(R.string.ui_aspect_fullscreen) else "Full",
                             selected = category == ResolutionCategory.FULLSCREEN,
                             fillFraction = 1f,
                             modifier = Modifier.weight(1f)
