@@ -611,8 +611,14 @@ private fun ShortcutEditorContent(fragment: Fragment, shortcut: Shortcut, data: 
     }
 
     fun closeEditor() {
-        renameShortcutV2(shortcut, state.name)
-        if (fragment is ShortcutsFragment) fragment.refreshEditedShortcut(shortcut)
+        val renamed = renameShortcutV2(shortcut, state.name)
+        val shortcutsFragment = fragment as? ShortcutsFragment
+            ?: fragment.requireActivity().supportFragmentManager.fragments
+                .filterIsInstance<ShortcutsFragment>().firstOrNull()
+        if (shortcutsFragment != null) {
+            if (renamed) shortcutsFragment.loadShortcutsList()
+            else shortcutsFragment.refreshEditedShortcut(shortcut)
+        }
         close()
     }
 
@@ -1743,24 +1749,25 @@ private fun parseShortcutComponentsV2(raw: String): Map<String, Int> {
     return result
 }
 
-private fun renameShortcutV2(shortcut: Shortcut, requested: String) {
+private fun renameShortcutV2(shortcut: Shortcut, requested: String): Boolean {
     val clean = requested.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
-    if (clean.isBlank() || clean == shortcut.name) return
+    if (clean.isBlank() || clean == shortcut.name) return false
 
     if (shortcut.getExtra("gogGameId").isNotBlank() || shortcut.getExtra("ludashiStore").isNotBlank()) {
         shortcut.putExtra("storeDisplayName", clean)
         shortcut.saveData()
-        return
+        return true
     }
     val parent = shortcut.file.parentFile
     val oldName = shortcut.name
     val ext = shortcut.file.extension.takeIf { it.isNotBlank() } ?: "desktop"
     val target = File(parent, "$clean.$ext")
-    if (target.exists() || !shortcut.file.renameTo(target)) return
+    if (target.exists() || !shortcut.file.renameTo(target)) return false
 
     val oldLink = File(parent, "$oldName.lnk")
     if (oldLink.isFile) {
         val newLink = File(parent, "$clean.lnk")
         if (!newLink.exists()) oldLink.renameTo(newLink)
     }
+    return true
 }

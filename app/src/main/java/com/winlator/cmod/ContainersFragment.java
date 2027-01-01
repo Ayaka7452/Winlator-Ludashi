@@ -41,10 +41,23 @@ public class ContainersFragment extends Fragment {
     public void onCreateOptionsMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         if (getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-            menu.add(android.view.Menu.NONE, MENU_ADD_CONTAINER, 0, R.string.add)
+            android.view.MenuItem addItem = menu.add(android.view.Menu.NONE, MENU_ADD_CONTAINER, 0, R.string.add)
                     .setIcon(R.drawable.ui_ic_add)
                     .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+            tintAddMenuIcon(addItem);
         }
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull android.view.Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        tintAddMenuIcon(menu.findItem(MENU_ADD_CONTAINER));
+    }
+
+    private void tintAddMenuIcon(android.view.MenuItem item) {
+        if (item == null || item.getIcon() == null) return;
+        item.getIcon().mutate().setTint(
+                com.winlator.cmod.ui.theme.MenuImmersivePrefs.toolbarIconTint(requireContext()));
     }
 
     @Override
