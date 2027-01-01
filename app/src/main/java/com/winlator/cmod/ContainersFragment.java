@@ -41,9 +41,9 @@ public class ContainersFragment extends Fragment {
     public void onCreateOptionsMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         if (getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-            android.view.MenuItem addItem = menu.add(android.view.Menu.NONE, MENU_ADD_CONTAINER, 0, R.string.add)
-                    .setIcon(R.drawable.ui_ic_add)
-                    .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+            android.view.MenuItem addItem = menu.add(android.view.Menu.NONE, MENU_ADD_CONTAINER, 0, R.string.add);
+            addItem.setIcon(R.drawable.ui_ic_add);
+            addItem.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
             tintAddMenuIcon(addItem);
         }
     }
