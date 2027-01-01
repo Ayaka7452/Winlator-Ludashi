@@ -18,6 +18,9 @@ import android.content.res.ColorStateList
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -301,18 +305,25 @@ internal val WinlatorShapes = Shapes(
 
 @Composable
 fun WinlatorTheme(content: @Composable () -> Unit) {
-    com.winlator.cmod.ui.UiStrings.install(LocalContext.current)
+    val context = LocalContext.current
+    com.winlator.cmod.ui.UiStrings.install(context)
     val theme = WinlatorThemeManager.currentTheme()
-    val colors = rememberThemeColors(theme, LocalContext.current, LocalConfiguration.current.uiMode)
+    val colors = rememberThemeColors(theme, context, LocalConfiguration.current.uiMode)
     ConfigureComposeHostFocus()
     HideSystemBars(colors)
     ApplyLegacyChrome(colors)
+    // MainActivity handles status bar insets per screen so artwork-backed sections stay stable.
+    // Every secondary activity gets a single global inset here, so no top bar can be clipped.
+    val padStatusBar = context.findActivity() !is com.winlator.cmod.MainActivity
     MaterialTheme(colorScheme = colors, typography = WinlatorTypography, shapes = activeThemeShapes(theme)) {
         Surface(
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground
         ) {
-            key(LocalConfiguration.current.locales.toLanguageTags()) { content() }
+            key(LocalConfiguration.current.locales.toLanguageTags()) {
+                if (padStatusBar) Box(Modifier.fillMaxSize().statusBarsPadding()) { content() }
+                else content()
+            }
         }
     }
 }
@@ -395,12 +406,9 @@ object MenuImmersivePrefs {
     fun applyToWindow(window: android.view.Window, context: Context, backgroundColor: Int, lightBars: Boolean) {
         val immersive = isEnabled(context)
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-        // MainActivity keeps decorFits=false permanently so artwork-backed sections
-        // (landscape library, game details) can switch without shifting game cards.
-        // Other activities are independent windows: let the system inset their content
-        // normally so no top bar ever collides with the status bar.
-        val keepEdgeToEdge = context.findActivity() is com.winlator.cmod.MainActivity
-        WindowCompat.setDecorFitsSystemWindows(window, keepEdgeToEdge || immersive)
+        // Keep decorFits constant: switching it between screens shifts the Compose
+        // layout vertically, which makes game cards jump when leaving game details.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         if (immersive) {
             window.statusBarColor = backgroundColor
             window.navigationBarColor = backgroundColor
@@ -415,20 +423,12 @@ object MenuImmersivePrefs {
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
         )
-        if (keepEdgeToEdge) {
-            window.statusBarColor = android.graphics.Color.TRANSPARENT
-            window.navigationBarColor = android.graphics.Color.TRANSPARENT
-            controller.show(WindowInsetsCompat.Type.systemBars())
-            val lightIcons = if (artworkBarsUsers > 0) false else lightBars
-            controller.isAppearanceLightStatusBars = lightIcons
-            controller.isAppearanceLightNavigationBars = lightIcons
-        } else {
-            controller.isAppearanceLightStatusBars = lightBars
-            controller.isAppearanceLightNavigationBars = lightBars
-            window.statusBarColor = backgroundColor
-            window.navigationBarColor = backgroundColor
-            controller.show(WindowInsetsCompat.Type.systemBars())
-        }
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        controller.show(WindowInsetsCompat.Type.systemBars())
+        val lightIcons = if (artworkBarsUsers > 0) false else lightBars
+        controller.isAppearanceLightStatusBars = lightIcons
+        controller.isAppearanceLightNavigationBars = lightIcons
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             window.decorView.systemUiVisibility = 0
